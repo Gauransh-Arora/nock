@@ -276,10 +276,10 @@ class Scope extends EventEmitter {
     )
   }
 
-  buildFilter() {
-    const filteringArguments = Array.from(arguments) as any[]
+  buildFilter(...args: any[]) {
+    const filteringArguments = args
 
-    if (arguments[0] instanceof RegExp) {
+    if (args[0] instanceof RegExp) {
       return function (candidate: string) {
         /* istanbul ignore if */
         if (typeof candidate !== 'string') {
@@ -289,13 +289,15 @@ class Scope extends EventEmitter {
         }
         return candidate.replace(filteringArguments[0], filteringArguments[1])
       }
-    } else if (typeof arguments[0] === 'function') {
-      return arguments[0]
+    } else if (typeof args[0] === 'function') {
+      return args[0]
     }
   }
 
-  filteringPath() {
-    this.transformPathFunction = this.buildFilter.apply(this, arguments as any)
+  filteringPath(filter: (path: string) => string): this
+  filteringPath(regex: RegExp, replacement: string): this
+  filteringPath(...args: any[]) {
+    this.transformPathFunction = this.buildFilter(...args)
     if (!this.transformPathFunction) {
       throw new Error(
         'Invalid arguments: filtering path should be a function or a regular expression',
@@ -304,11 +306,10 @@ class Scope extends EventEmitter {
     return this
   }
 
-  filteringRequestBody() {
-    this.transformRequestBodyFunction = this.buildFilter.apply(
-      this,
-      arguments as any,
-    )
+  filteringRequestBody(filter: (body: string) => string): this
+  filteringRequestBody(regex: RegExp, replacement: string): this
+  filteringRequestBody(...args: any[]) {
+    this.transformRequestBodyFunction = this.buildFilter(...args)
     if (!this.transformRequestBodyFunction) {
       throw new Error(
         'Invalid arguments: filtering request body should be a function or a regular expression',
